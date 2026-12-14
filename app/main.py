@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+
 from app.api.v1.routers import projects, tasks, users
 from app.core.exceptions import register_exception_handlers
 
@@ -17,5 +18,5 @@ app.include_router(tasks.router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["Health"])
-async def health_check():
+async def health_check() -> dict[str, str]:
     return {"status": "ok"}

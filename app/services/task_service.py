@@ -1,6 +1,8 @@
 import uuid
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.exceptions import NotFoundException
 from app.models.domain import Task, TaskPriority, TaskStatus, User
 from app.repositories.project_repository import ProjectRepository

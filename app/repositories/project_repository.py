@@ -1,9 +1,12 @@
 import uuid
-from sqlalchemy import select, asc, desc
-from sqlalchemy.orm import selectinload
+
+from sqlalchemy import asc, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
 from app.models.domain import Project
 from app.schemas.project import ProjectCreate, ProjectUpdate
+
 
 class ProjectRepository:
     def __init__(self, db: AsyncSession):

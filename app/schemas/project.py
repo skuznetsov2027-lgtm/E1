@@ -1,7 +1,10 @@
 import uuid
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
+
 from app.schemas.task import TaskRead
+
 
 class ProjectBase(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)

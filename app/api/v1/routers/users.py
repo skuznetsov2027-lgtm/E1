@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
 import uuid
 from datetime import datetime
+
+from fastapi import APIRouter, Depends, status
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.v1.deps import get_db
 from app.models.domain import User, UserRole
 
@@ -24,11 +26,11 @@ class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 @router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-async def create_user(data: UserCreate, db: AsyncSession = Depends(get_db)):
+async def create_user(data: UserCreate, db: AsyncSession = Depends(get_db)) -> User:
     user = User(
         email=data.email,
         full_name=data.full_name,
-        password_hash=data.password,  # На Етапі 3 заміниться на хешування
+        password_hash=data.password,
         role=data.role,
     )
     db.add(user)
@@ -37,6 +39,6 @@ async def create_user(data: UserCreate, db: AsyncSession = Depends(get_db)):
     return user
 
 @router.get("", response_model=list[UserRead])
-async def list_users(db: AsyncSession = Depends(get_db)):
+async def list_users(db: AsyncSession = Depends(get_db)) -> list[User]:
     result = await db.execute(select(User))
     return list(result.scalars().all())

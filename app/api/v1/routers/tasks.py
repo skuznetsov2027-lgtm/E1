@@ -1,9 +1,11 @@
 import uuid
 from typing import Literal
+
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.v1.deps import get_db
-from app.models.domain import TaskPriority, TaskStatus
+from app.models.domain import Task, TaskPriority, TaskStatus
 from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
 from app.services.task_service import TaskService
 
@@ -21,7 +23,7 @@ async def list_tasks(
     sort_by: Literal["position", "priority", "due_date", "created_at", "title"] = Query("position"),
     order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
-):
+) -> list[Task]:
     service = TaskService(db)
     return await service.get_tasks(
         skip, limit, project_id, status, priority, assignee_id, sort_by, order
@@ -29,13 +31,13 @@ async def list_tasks(
 
 
 @router.get("/{task_id}", response_model=TaskRead)
-async def get_task(task_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_task(task_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> Task:
     service = TaskService(db)
     return await service.get_task(task_id)
 
 
 @router.post("", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
-async def create_task(data: TaskCreate, db: AsyncSession = Depends(get_db)):
+async def create_task(data: TaskCreate, db: AsyncSession = Depends(get_db)) -> Task:
     service = TaskService(db)
     return await service.create_task(data)
 
@@ -43,12 +45,12 @@ async def create_task(data: TaskCreate, db: AsyncSession = Depends(get_db)):
 @router.patch("/{task_id}", response_model=TaskRead)
 async def update_task(
     task_id: uuid.UUID, data: TaskUpdate, db: AsyncSession = Depends(get_db)
-):
+) -> Task:
     service = TaskService(db)
     return await service.update_task(task_id, data)
 
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_task(task_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def delete_task(task_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> None:
     service = TaskService(db)
     await service.delete_task(task_id)

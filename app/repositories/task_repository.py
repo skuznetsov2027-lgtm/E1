@@ -1,9 +1,11 @@
 import uuid
-from sqlalchemy import select, asc, desc
-from sqlalchemy.orm import selectinload
+
+from sqlalchemy import asc, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.domain import Task, TaskStatus, TaskPriority
+
+from app.models.domain import Task, TaskPriority, TaskStatus
 from app.schemas.task import TaskCreate, TaskUpdate
+
 
 class TaskRepository:
     def __init__(self, db: AsyncSession):

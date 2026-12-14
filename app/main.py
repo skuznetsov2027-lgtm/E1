@@ -1,16 +1,21 @@
-from fastapi import APIRouter, Depends, FastAPI, status
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.core.database import get_db
+from fastapi import FastAPI
+from app.api.v1.routers import projects, tasks, users
+from app.core.exceptions import register_exception_handlers
 
-health_router = APIRouter(tags=["System"])
+app = FastAPI(
+    title="Task Tracker API",
+    version="0.2.0",
+)
+
+# Реєстрація єдиного формату помилок (RFC 7807)
+register_exception_handlers(app)
+
+# Підключення роутерів
+app.include_router(users.router, prefix="/api/v1")
+app.include_router(projects.router, prefix="/api/v1")
+app.include_router(tasks.router, prefix="/api/v1")
 
 
-@health_router.get("/health", status_code=status.HTTP_200_OK)
-async def health_check(db: AsyncSession = Depends(get_db)) -> dict[str, str]:
-    await db.execute(text("SELECT 1"))
-    return {"status": "ok", "database": "connected"}
-
-
-app = FastAPI(title="Project & Task Management System", version="0.1.0")
-app.include_router(health_router)
+@app.get("/health", tags=["Health"])
+async def health_check():
+    return {"status": "ok"}
